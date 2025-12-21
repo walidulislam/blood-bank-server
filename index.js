@@ -70,6 +70,14 @@ async function run() {
       const result = await userCollections.find().toArray();
       res.status(200).send(result);
     });
+    // role sent to login page
+    app.get("/users/role/:email", async (req, res) => {
+      const { email } = req.params;
+      const query = { email: email };
+      const result = await userCollections.findOne(query);
+      res.send(result);
+    });
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
