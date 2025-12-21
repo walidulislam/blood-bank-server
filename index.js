@@ -3,7 +3,7 @@ const app = express();
 const cors = require("cors");
 require("dotenv").config();
 const port = process.env.PORT || 3000;
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 app.use(cors());
 app.use(express.json());
@@ -51,8 +51,20 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    
+    const db = client.db("donation_db");
+    const userCollections = db.collection("user");
     await client.connect();
+
+    //Post user info 
+    app.post("/users", async (req, res) => {
+      const userInfo = req.body;
+      userInfo.role = "donor";
+      userInfo.createdAt = new Date();
+      userInfo.status = "active";
+      const result = await userCollections.insertOne(userInfo);
+      res.send(result);
+    });
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
