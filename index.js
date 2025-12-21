@@ -136,7 +136,20 @@ async function run() {
         const totalRequest = await requestsCollections.countDocuments(query);
       res.send({ result: result, totalRequest });
     });
-  
+    
+    // Donation Status Update Done/Cancel
+    app.patch("/requests/status/:id", verifyFBToken, async (req, res) => {
+      const id = req.params.id;
+      const { status } = req.body;
+      const query = { _id: new ObjectId(id) };
+      const updateStatus = {
+        $set: { status: status },
+      };
+
+      const result = await requestsCollections.updateOne(query, updateStatus);
+      res.send(result);
+    });
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
