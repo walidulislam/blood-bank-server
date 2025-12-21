@@ -78,6 +78,19 @@ async function run() {
       res.send(result);
     });
 
+    //user status update
+    app.patch("/update/email/status", verifyFBToken, async (req, res) => {
+      const { email, status } = req.query;
+      const query = { email: email };
+
+      const updateStatus = {
+        $set: {
+          status: status,
+        },
+      };
+      const result = await userCollections.updateOne(query, updateStatus);
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
