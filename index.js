@@ -53,6 +53,7 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     const db = client.db("donation_db");
     const userCollections = db.collection("user");
+    const requestsCollections = db.collection("request");
     await client.connect();
 
     //Post user info 
@@ -107,6 +108,13 @@ async function run() {
       res.send(result);
     });
 
+    // Request data sent database
+    app.post("/requests", verifyFBToken, async (req, res) => {
+      const data = req.body;
+      const result = await requestsCollections.insertOne(data);
+      res.send(result);
+    });
+    
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
