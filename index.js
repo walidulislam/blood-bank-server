@@ -92,6 +92,21 @@ async function run() {
       res.send(result);
     });
 
+    //user role update
+    app.patch("/update/email/role", verifyFBToken, async (req, res) => {
+      const { email, role } = req.query;
+      const query = { email: email };
+
+      const updateRole = {
+        $set: {
+          role: role,
+        },
+      };
+
+      const result = await userCollections.updateOne(query, updateRole);
+      res.send(result);
+    });
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
