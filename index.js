@@ -115,6 +115,28 @@ async function run() {
       res.send(result);
     });
     
+    // All request data get
+    app.get("/my-request", verifyFBToken, async (req, res) => {
+      const email = req.decoded_email;
+      const size = Number(req.query.size);
+      const page = Number(req.query.page);
+      const status = req.query.status;
+      const query = {
+        requesterEmail: email,
+      };
+      if (status && status !== "all") {
+        query.status = status;
+      }
+      const result = await requestsCollections
+      .find(query)
+        .limit(size)
+        .skip(size * page)
+        .toArray();
+        
+        const totalRequest = await requestsCollections.countDocuments(query);
+      res.send({ result: result, totalRequest });
+    });
+  
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
