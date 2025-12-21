@@ -56,7 +56,7 @@ async function run() {
     const requestsCollections = db.collection("request");
     await client.connect();
 
-    //Post user info 
+    //Post user info
     app.post("/users", async (req, res) => {
       const userInfo = req.body;
       userInfo.role = "donor";
@@ -114,7 +114,7 @@ async function run() {
       const result = await requestsCollections.insertOne(data);
       res.send(result);
     });
-    
+
     // All request data get
     app.get("/my-request", verifyFBToken, async (req, res) => {
       const email = req.decoded_email;
@@ -128,15 +128,15 @@ async function run() {
         query.status = status;
       }
       const result = await requestsCollections
-      .find(query)
+        .find(query)
         .limit(size)
         .skip(size * page)
         .toArray();
-        
-        const totalRequest = await requestsCollections.countDocuments(query);
+
+      const totalRequest = await requestsCollections.countDocuments(query);
       res.send({ result: result, totalRequest });
     });
-    
+
     // Donation Status Update Done/Cancel
     app.patch("/requests/status/:id", verifyFBToken, async (req, res) => {
       const id = req.params.id;
@@ -157,6 +157,31 @@ async function run() {
       const result = await requestsCollections.deleteOne(query);
       res.send(result);
     });
+
+    //Get data for update request
+    app.get("/requests/:id", verifyFBToken, async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await requestsCollections.findOne(query);
+      res.send(result);
+    });
+
+    // Update request
+    app.patch("/requests/:id", verifyFBToken, async (req, res) => {
+      const id = req.params.id;
+      const data = req.body;
+      const query = { _id: new ObjectId(id) };
+
+      const updateDoc = {
+        $set: {
+          ...data,
+        },
+      };
+
+      const result = await requestsCollections.updateOne(query, updateDoc);
+      res.send(result);
+    });
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
