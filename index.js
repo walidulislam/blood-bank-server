@@ -3,6 +3,9 @@ const app = express();
 const cors = require("cors");
 require("dotenv").config();
 const port = process.env.PORT || 3000;
+const stripe = require("stripe")(process.env.STRIPE_SECRATE);
+const crypto = require("crypto");
+
 const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 
 app.use(cors());
@@ -54,6 +57,7 @@ async function run() {
     const db = client.db("donation_db");
     const userCollections = db.collection("user");
     const requestsCollections = db.collection("request");
+    const fundingCollection = db.collection("funding");
     await client.connect();
 
     //Post user info
@@ -260,6 +264,34 @@ async function run() {
         res.send(result);
       }
     );
+
+    // Admin Statistics API
+    app.get("/admin-stats", verifyFBToken, async (req, res) => {
+      try {
+        const totalDonors = await userCollections.countDocuments({
+          role: "donor",
+        });
+        const totalRequests = await requestsCollections.countDocuments();
+        const fundingStats = await fundingCollection
+          .aggregate([
+            { $group: { _id: null, totalAmount: { $sum: "$amount" } } },
+          ])
+          .toArray();
+
+        const totalFunding =
+          fundingStats.length > 0 ? fundingStats[0].totalAmount : 0;
+
+        res.send({
+          totalDonors,
+          totalRequests,
+          totalFunding,
+        });
+      } catch (error) {
+        console.error("Stats fetch error:", error);
+        res.status(500).send({ message: "Internal server error" });
+      }
+    });
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
