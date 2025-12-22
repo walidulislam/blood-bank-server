@@ -182,6 +182,22 @@ async function run() {
       res.send(result);
     });
 
+    //User data get for dashboard profile page
+    app.get("/user/:email", verifyFBToken, async (req, res) => {
+      const email = req.params.email;
+      const result = await userCollections.findOne({ email: email });
+      res.send(result);
+    });
+
+    // Dashboard profile update
+    app.patch("/user/update/:email", verifyFBToken, async (req, res) => {
+      const email = req.params.email;
+      const updatedData = req.body;
+      const query = { email: email };
+      const updateDoc = { $set: { ...updatedData } };
+      const result = await userCollections.updateOne(query, updateDoc);
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
