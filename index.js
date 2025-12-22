@@ -292,6 +292,53 @@ async function run() {
       }
     });
 
+    // Payment create
+    app.post("/create-payment-checkout", verifyFBToken, async (req, res) => {
+      const { donateAmount, donorEmail, donorName } = req.body;
+      const amount = Math.round(parseFloat(donateAmount) * 100);
+
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        line_items: [
+          {
+            price_data: {
+              currency: "usd",
+              unit_amount: amount,
+              product_data: { name: "Blood Bank Donation" },
+            },
+            quantity: 1,
+          },
+        ],
+        mode: "payment",
+        customer_email: donorEmail,
+        success_url: `${process.env.SITE_DOMAIN}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${process.env.SITE_DOMAIN}/funding`,
+      });
+      res.send({ url: session.url });
+    });
+
+    // Payment success
+    app.post("/funding-success", verifyFBToken, async (req, res) => {
+      const { transactionId, userEmail, userName } = req.body;
+      const session = await stripe.checkout.sessions.retrieve(transactionId);
+      const result = await fundingCollection.insertOne({
+        userName,
+        userEmail,
+        amount: session.amount_total / 100,
+        transactionId,
+        date: new Date(),
+      });
+      res.send(result);
+    });
+
+    // all payment
+    app.get("/all-funding", verifyFBToken, async (req, res) => {
+      const result = await fundingCollection
+        .find()
+        .sort({ date: -1 })
+        .toArray();
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
