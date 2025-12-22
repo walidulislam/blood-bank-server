@@ -198,6 +198,18 @@ async function run() {
       const result = await userCollections.updateOne(query, updateDoc);
       res.send(result);
     });
+    
+    //Search donors data
+    app.get("/donors", async (req, res) => {
+      const { bloodGroup, district, upazila } = req.query;
+      const query = {
+        blood: bloodGroup,
+        district: district,
+        upazila: upazila,
+      };
+      const result = await userCollections.find(query).toArray();
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
