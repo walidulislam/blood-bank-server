@@ -198,7 +198,7 @@ async function run() {
       const result = await userCollections.updateOne(query, updateDoc);
       res.send(result);
     });
-    
+
     //Search donors data
     app.get("/donors", async (req, res) => {
       const { bloodGroup, district, upazila } = req.query;
@@ -208,6 +208,13 @@ async function run() {
         upazila: upazila,
       };
       const result = await userCollections.find(query).toArray();
+      res.send(result);
+    });
+
+    // get pending requests
+    app.get("/pending-requests", async (req, res) => {
+      const query = { status: "pending" };
+      const result = await requestsCollections.find(query).toArray();
       res.send(result);
     });
 
