@@ -58,7 +58,7 @@ async function run() {
     const userCollections = db.collection("user");
     const requestsCollections = db.collection("request");
     const fundingCollection = db.collection("funding");
-    await client.connect();
+    // await client.connect();
 
     //Post user info
     app.post("/users", async (req, res) => {
@@ -341,7 +341,7 @@ async function run() {
     });
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDD!"
     );
