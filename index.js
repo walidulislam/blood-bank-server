@@ -115,7 +115,7 @@ async function run() {
       res.send(result);
     });
 
-    // All request data get
+    // My request data get
     app.get("/my-request", verifyFBToken, async (req, res) => {
       const email = req.decoded_email;
       const size = Number(req.query.size);
@@ -127,6 +127,27 @@ async function run() {
       if (status && status !== "all") {
         query.status = status;
       }
+      const result = await requestsCollections
+        .find(query)
+        .limit(size)
+        .skip(size * page)
+        .toArray();
+
+      const totalRequest = await requestsCollections.countDocuments(query);
+      res.send({ result: result, totalRequest });
+    });
+
+    //Get all blood donation requests for Admin & Volunteer
+    app.get("/all-requests", verifyFBToken, async (req, res) => {
+      const size = Number(req.query.size) || 5;
+      const page = Number(req.query.page) || 0;
+      const status = req.query.status;
+
+      const query = {};
+      if (status && status !== "all") {
+        query.status = status;
+      }
+
       const result = await requestsCollections
         .find(query)
         .limit(size)
