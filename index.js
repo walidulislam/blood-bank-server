@@ -218,6 +218,28 @@ async function run() {
       res.send(result);
     });
 
+    // Donation request details
+    app.patch(
+      "/requests/status-update/:id",
+      verifyFBToken,
+      async (req, res) => {
+        const id = req.params.id;
+        const { donorName, donorEmail, status } = req.body;
+        const query = { _id: new ObjectId(id) };
+
+        const updateDoc = {
+          $set: {
+            donorName,
+            donorEmail,
+            status,
+          },
+        };
+
+        const result = await requestsCollections.updateOne(query, updateDoc);
+        res.send(result);
+      }
+    );
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
